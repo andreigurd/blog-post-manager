@@ -104,6 +104,30 @@ def edit_body(post_id, new_body):
     else:
         print(f"Failed to update: {response.status_code}")
         return None
+    
+def view_comments(post_id):
+    """view post and comments"""
+
+    post_url = f"{BASE_URL}/posts/{post_id}"
+    # note endpoint comments wont have the post itself
+
+    comment_url = f"{BASE_URL}/posts/{post_id}/comments"    
+
+    post_response = requests.get(post_url)
+    comment_response = requests.get(comment_url)
+    
+    if comment_response.status_code == 200 and post_response.status_code == 200:
+        post = post_response.json()       
+        comments = comment_response.json()
+
+    else:
+        print(f"Error fetching post or comments: {comment_response.status_code}")        
+    
+    print(f"\nPost ID: {post['id']}\nTitle: {post['title']}\nBody: {post['body']}\n")
+    print("Comments:")
+    for comment in comments:
+        print(f"- {comment['name']} ({comment['email']}): {comment['body']}")
+
 
 def main():
     """Main program loop"""
@@ -117,8 +141,9 @@ def main():
         print("2. Create New Post")        
         print("3. Delete Post")        
         print("4. Edit Post Title")
-        print("5. Edit Post Body Text")        
-        print("6. Quit")
+        print("5. Edit Post Body Text")
+        print("6. View Post With Comments")        
+        print("7. Quit")
 
         choice = input("\nChoose an option: ")
 
@@ -143,9 +168,13 @@ def main():
         elif choice == "5":
             post_id = input("Enter Post ID to edit: ")
             new_body = input(f'Enter new post body text": ')
-            edit_title(int(post_id), new_body)                    
+            edit_body(int(post_id), new_body)
             
         elif choice == "6":
+            post_id = input("Enter Post ID to view with comments: ")
+            view_comments(int(post_id))                    
+            
+        elif choice == "7":
             print("Goodbye!")
             break
 
